@@ -1,97 +1,96 @@
----
 services:
   sonarr:
-    image: linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-UTC}
-    userns_mode: keep-id
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${SONARR_CONFIG_VOLUME}:/config:z
-      - ${SHOWS_MEDIA_FOLDER}:/tv:z #optional
-      - ${DOWNLOAD_LOCATION}:/downloads:z #optional
+      - ${SONARR_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Sonarr}:/config:z
+      - ${SHOWS_MEDIA_FOLDER:-~/docker/jellyfin/data/tvshows}:/tv:z
+      - ${DOWNLOAD_LOCATION:-~/docker/downloads}:/downloads:z
     ports:
-      - 8989:8989
+      - "${SONARR_PORT:-8989}:8989"
     restart: unless-stopped
 
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-UTC}
-    userns_mode: keep-id
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${PROWLARR_CONFIG_VOLUME}:/config:z
+      - ${PROWLARR_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Prowlarr}:/config:z
     ports:
-      - 9696:9696
+      - "${PROWLARR_PORT:-9696}:9696"
     restart: unless-stopped
 
   radarr:
-    image: linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-UTC}
-    userns_mode: keep-id
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${RADARR_CONFIG_VOLUME}:/config:z
-      - ${MOVIE_MEDIA_FOLDER}:/movies:z #optional
-      - ${DOWNLOAD_LOCATION}:/downloads:z #optional
+      - ${RADARR_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Radarr}:/config:z
+      - ${MOVIE_MEDIA_FOLDER:-~/docker/jellyfin/data/movies/Movies}:/movies:z
+      - ${DOWNLOAD_LOCATION:-~/docker/downloads}:/downloads:z
     ports:
-      - 7878:7878
+      - "${RADARR_PORT:-7878}:7878"
     restart: unless-stopped
 
-  qbitorrent:
-    image: linuxserver/qbittorrent:latest
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-UTC}
-      - WEBUI_PORT=8080
-    userns_mode: keep-id
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+      WEBUI_PORT: "8080"
     volumes:
-      - ${TORRENT_CONFIG_VOLUME}:/config:z
-      - ${DOWNLOAD_LOCATION}:/downloads:z
+      - ${TORRENT_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Qbitorrent}:/config:z
+      - ${DOWNLOAD_LOCATION:-~/docker/downloads}:/downloads:z
     ports:
-      - 8080:8080
-      - 6881:6881
-      - 6881:6881/udp
+      - "${QBITTORRENT_WEBUI_PORT:-8080}:8080"
+      - "${QBITTORRENT_PORT:-6881}:6881"
+      - "${QBITTORRENT_PORT:-6881}:6881/udp"
     restart: unless-stopped
+
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-UTC}
-    userns_mode: keep-id
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${BAZARR_CONFIG_VOLUME}:/config:z
-      - ${MOVIE_MEDIA_FOLDER}:/movies:z #optional
-      - ${SHOWS_MEDIA_FOLDER}:/tv:z #optional
+      - ${BAZARR_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Bazarr}:/config:z
+      - ${MOVIE_MEDIA_FOLDER:-~/docker/jellyfin/data/movies/Movies}:/movies:z
+      - ${SHOWS_MEDIA_FOLDER:-~/docker/jellyfin/data/tvshows}:/tv:z
     ports:
-      - 6767:6767
+      - "${BAZARR_PORT:-6767}:6767"
     restart: unless-stopped
 
   jellyseerr:
     image: ghcr.io/seerr-team/seerr:latest
-    init: true
     container_name: seerr
-    userns_mode: keep-id
+    init: true
+    # userns_mode: keep-id # Podman only (not supported by Docker); uncomment if needed
     environment:
-      - LOG_LEVEL=debug
-      - TZ=${TZ:-UTC}
-      #- PORT=5055 #optional
-    ports:
-      - 5055:5055
+      LOG_LEVEL: debug
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${SEER_CONFIG_VOLUME:-/Homelab/Files/AppData/Config/Jellyseer}:/app/config:z
+      - ${SEERR_CONFIG_DIR:-~/Homelab/Files/AppData/Config/Jellyseer}:/app/config:z
+    ports:
+      - "${SEERR_PORT:-5055}:5055"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
       start_period: 20s

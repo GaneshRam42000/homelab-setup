@@ -1,24 +1,20 @@
----
 services:
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
     environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ:-Asia/Kolkata}
-      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+      DOCKER_MODS: linuxserver/mods:jellyfin-opencl-intel
     volumes:
-      - ${CONFIG_DIR}:/config:z
-      - ${MEDIA_FOLDER}:/data/Media:z
-      #- /dev/shm:/config/data/transcoding-temp/transcodes
-      #- /opt/vc/lib:/opt/vc/lib
-      #- /etc/ld.so.conf.d/00-vmcs.conf:/etc/ld.so.conf.d/00-vmcs.conf ## Path needed for libraries
-    ports:
-      - ${PORT:-8096}:8096
-      #- 8920:8920 #optional
-      #- 7359:7359/udp #optional
-      #- 1900:1900/udp #optional
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/jellyfin}:/config:z
+      - ${MEDIA_FOLDER:-~/docker/jellyfin/data}:/data/Media:z
     devices:
       - /dev/dri:/dev/dri
+    ports:
+      - "${PORT:-8096}:8096"
+      # - "8920:8920"     # optional: HTTPS
+      # - "7359:7359/udp" # optional: local discovery
+      # - "1900:1900/udp" # optional: DLNA
     restart: unless-stopped

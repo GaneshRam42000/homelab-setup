@@ -1,68 +1,53 @@
 services:
   pihole:
-    container_name: pihole
     image: pihole/pihole:latest
-    #depends_on:
-    #  - unbound
-    ports:
-      # DNS Ports
-      - "192.168.0.100:53:53/tcp"
-      - "192.168.0.100:53:53/udp"
-      # Default HTTP Port
-      - ${PIHOLE_WEBPORT:-80}:80/tcp
-      # Default HTTPs Port. FTL will generate a self-signed certificate
-      # - "443:443/tcp"
-      # Uncomment the line below if you are using Pi-hole as your DHCP server
-      #- "67:67/udp"
-      # Uncomment the line below if you are using Pi-hole as your NTP server
-      #- "123:123/udp"
-    environment:
-      # Set the appropriate timezone for your location (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), e.g:
-      TZ: ${TZ:-UTC}
-      # Set a password to access the web interface. Not setting one will result in a random password being assigned
-      FTLCONF_webserver_api_password: server@2025
-      #FTLCONF_dns_upstreams: '8.8.8.8;8.8.4.4;1.1.1.1;9.9.9.9;172.21.200.3#53'
-      # If using Docker's default `bridge` network setting the dns listening mode should be set to 'all'
-      FTLCONF_dns_listeningMode: all
-    # Volumes store your data between container upgrades
-    volumes:
-      # For persisting Pi-hole's databases and common configuration file
-      - ${CONFIG_DIR}:/etc/pihole:Z
-      # Uncomment the below if you have custom dnsmasq config files that you want to persist. Not needed for most starting fresh with Pi-hole v6. If you're upgrading from v5 you and have used this directory before, you should keep it enabled for the first v6 container start to allow for a complete migration. It can be removed afterwards. Needs environment variable FTLCONF_misc_etc_dnsmasq_d: 'true'
-      #- './etc-dnsmasq.d:/etc/dnsmasq.d'
+    container_name: pihole
+    # depends_on:
+    #   - unbound
     cap_add:
-      # See https://github.com/pi-hole/docker-pi-hole#note-on-capabilities
-      # Required if you are using Pi-hole as your DHCP server, else not needed
-      - NET_ADMIN
-      # Required if you are using Pi-hole as your NTP client to be able to set the host's system time
-      - SYS_TIME
-      # Optional, if Pi-hole should get some more processing time
+      - NET_ADMIN # Required if using Pi-hole as DHCP server
+      - SYS_TIME  # Required if using Pi-hole as NTP client
       # - SYS_NICE
-    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      FTLCONF_webserver_api_password: ${FTLCONF_WEBSERVER_API_PASSWORD}
+      FTLCONF_dns_listeningMode: all
+    volumes:
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/PiHole}:/etc/pihole:z
+      # - ./etc-dnsmasq.d:/etc/dnsmasq.d:z # optional: legacy v5 dnsmasq configs
+    ports:
+      - "${PIHOLE_BIND_IP:-192.168.0.100}:53:53/tcp"
+      - "${PIHOLE_BIND_IP:-192.168.0.100}:53:53/udp"
+      - "${PIHOLE_WEBPORT:-8800}:80/tcp"
+      # - "443:443/tcp" # optional: HTTPS
+      # - "67:67/udp"   # optional: DHCP
+      # - "123:123/udp" # optional: NTP
     dns:
       - 172.21.200.3
-    #  - 1.1.1.1
     networks:
       pihole_dns_network:
         ipv4_address: 172.21.200.2
+    restart: unless-stopped
+
   unbound:
     image: klutchell/unbound:latest
     container_name: unbound
     hostname: unbound.local
-    restart: unless-stopped
+    volumes:
+      - ${UNBOUND_CONFIG_DIR:-~/Homelab/Files/AppData/Config/unbound}:/opt/unbound/etc/unbound:z
     ports:
-      - 5335:53/tcp
-      - 5335:53/udp
+      - "5335:53/tcp"
+      - "5335:53/udp"
     networks:
       pihole_dns_network:
         ipv4_address: 172.21.200.3
-    volumes:
-      - ~/Homelab/Files/AppData/Config/unbound:/opt/unbound/etc/unbound/:z
+    restart: unless-stopped
+
 networks:
- pihole_dns_network:
-  name: "pihole_dns_network"
-  ipam:
-    driver: default
-    config:
-      - subnet: 172.21.200.0/24
-        gateway: 172.21.200.1
+  pihole_dns_network:
+    name: pihole_dns_network
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.21.200.0/24
+          gateway: 172.21.200.1

@@ -1,16 +1,14 @@
----
-version: "2.1"
 services:
   duckdns:
-    image: linuxserver/duckdns:latest
+    image: lscr.io/linuxserver/duckdns:latest
     container_name: duckdns
     environment:
-      - PUID=1000 #optional
-      - PGID=1000 #optional
-      - TZ=${TZ:-Asia/Kolkata}
-      - SUBDOMAINS=${SUBDOMAIN}
-      - TOKEN={TOKEN} # token from duckdns
-      - LOG_FILE=false #optional
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+      SUBDOMAINS: ${SUBDOMAIN}
+      TOKEN: ${TOKEN}
+      LOG_FILE: "false"
     volumes:
-      - /Homelab/Files/AppData/Config/duckdns:/config #optional
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/duckdns}:/config:z
     restart: unless-stopped

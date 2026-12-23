@@ -1,17 +1,15 @@
----
-version: "2.1"
 services:
   radarr:
-    image: linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${CONFIG_VOLUME:-/Homelab/Files/AppData/Config/Radarr}:/config:z
-      - ${MEDIA_FOLDER:-/home/ganesh/docker/jellyfin/data/movies/Movies}:/movies:Z #optional
-      - ${DOWNLOAD_LOCATION:-/home/ganesh/docker/downloads}:/downloads:Z #optional
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/Radarr}:/config:z
+      - ${MEDIA_FOLDER:-~/docker/jellyfin/data/movies/Movies}:/movies:z
+      - ${DOWNLOAD_LOCATION:-~/docker/downloads}:/downloads:z
     ports:
-      - ${PORT:-7878}:7878
+      - "${PORT:-7878}:7878"
     restart: unless-stopped

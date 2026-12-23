@@ -1,12 +1,13 @@
 services:
   neko:
     image: ghcr.io/m1k1o/neko/firefox:latest
-    restart: unless-stopped
-    ports:
-      - "8081:8080"
-      - "56000-56100:56000-56100/udp"
+    container_name: neko
     environment:
       NEKO_WEBRTC_EPR: "56000-56100"
-      NEKO_WEBRTC_NAT1TO1: "127.0.0.1"
-      NEKO_MEMBER_MULTIUSER_USER_PASSWORD: "neko"
-      NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD: "admin"
+      NEKO_WEBRTC_NAT1TO1: ${NEKO_WEBRTC_NAT1TO1:-127.0.0.1}
+      NEKO_MEMBER_MULTIUSER_USER_PASSWORD: ${NEKO_USER_PASSWORD}
+      NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD: ${NEKO_ADMIN_PASSWORD}
+    ports:
+      - "${PORT:-8081}:8080"
+      - "56000-56100:56000-56100/udp"
+    restart: unless-stopped

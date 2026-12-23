@@ -1,20 +1,19 @@
----
 services:
   code-server:
-    image: linuxserver/code-server:latest
+    image: lscr.io/linuxserver/code-server:latest
     container_name: code-server
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
-      - PASSWORD=${PWD:-password} 
-      - HASHED_PASSWORD= 
-      - SUDO_PASSWORD=${SUDO_PWD:-password} 
-      - SUDO_PASSWORD_HASH= 
-      - PROXY_DOMAIN=code-server.my.domain 
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+      PASSWORD: ${CODE_SERVER_PASSWORD}
+      HASHED_PASSWORD: ""
+      SUDO_PASSWORD: ${CODE_SERVER_SUDO_PASSWORD}
+      SUDO_PASSWORD_HASH: ""
+      PROXY_DOMAIN: ${PROXY_DOMAIN:-code-server.my.domain}
     volumes:
-      - ${CONFIG_VOLUME:-/Homelab/Files/AppData/Config/code-server}:/config
-      - ${WORKSPACE_VOLUME-/home/ganesh/docker/code}:/config/workspace
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/code-server}:/config:z
+      - ${WORKSPACE_DIR:-~/docker/code}:/config/workspace:z
     ports:
-      - ${PORT:-6443}:8443
+      - "${PORT:-6443}:8443"
     restart: unless-stopped

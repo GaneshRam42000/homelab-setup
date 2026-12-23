@@ -1,1 +1,5 @@
 /target
+.env
+.$*.drawio.bkp
+*.drawio.bkp
+get-docker.sh

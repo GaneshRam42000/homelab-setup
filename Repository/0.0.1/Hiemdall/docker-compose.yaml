@@ -1,15 +1,13 @@
----
-version: "2.1"
 services:
   heimdall:
-    image: linuxserver/heimdall:latest
+    image: lscr.io/linuxserver/heimdall:latest
     container_name: heimdall
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
     volumes:
-      - ${CONFIG_VOLUME:-/Homelab/Files/AppData/Config/Hiemdall}:/config
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/Hiemdall}:/config:z
     ports:
-      - ${PORT:-443}:443
+      - "${PORT:-8081}:443"
     restart: unless-stopped

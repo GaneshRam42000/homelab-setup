@@ -1,28 +1,27 @@
----
 services:
   wireguard:
     image: lscr.io/linuxserver/wireguard:latest
     container_name: wireguard
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE #optional
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-Asia/Kolkata}
-      - SERVERURL=${SERVERURL:-wg.homeweb.work} #optional
-      - SERVERPORT=51820 #optional
-      - PEERS=${PEERS} #optional
-      - PEERDNS=${PEERDNS:-auto} #optional
-      - INTERNAL_SUBNET=10.13.13.0 #optional
-      - ALLOWEDIPS=0.0.0.0/0 #optional
-      - PERSISTENTKEEPALIVE_PEERS= #optional
-      - LOG_CONFS=true #optional
-    volumes:
-      - ${CONFIG_DIR:-/Homelab/Files/AppData/Config/Wireguard}:/config:z
-      - /lib/modules:/lib/modules #optional
-    ports:
-      - 51820:51820/udp
+      - SYS_MODULE
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+      SERVERURL: ${SERVERURL}
+      SERVERPORT: ${SERVERPORT:-51820}
+      PEERS: ${PEERS}
+      PEERDNS: ${PEERDNS:-auto}
+      INTERNAL_SUBNET: "10.13.13.0"
+      ALLOWEDIPS: "0.0.0.0/0"
+      PERSISTENTKEEPALIVE_PEERS: ""
+      LOG_CONFS: "true"
+    volumes:
+      - ${CONFIG_DIR:-~/Homelab/Files/AppData/Config/Wireguard}:/config:z
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "${SERVERPORT:-51820}:51820/udp"
     restart: unless-stopped

@@ -1,16 +1,14 @@
----
-version: "3"
 services:
   file-browser:
-    image: filebrowser/filebrowser
+    image: filebrowser/filebrowser:latest
     container_name: file-browser
-    user: 0:1000
-    ports:
-      - ${PORT:-8082}:80
-    volumes:
-      - ${FILE_LOCATION:-/home/ganesh}:/srv
-      - ${DATABASE_PATH:-/Homelab/Files/AppData/Config/file-browser/database/filebrowser.db}:/database.db
-      # Path to the database file use the touch command to crearte the file if it does not exist befrore starting the container
-    restart: unless-stopped
+    user: "${PUID:-0}:${PGID:-1000}"
     security_opt:
       - no-new-privileges:true
+    volumes:
+      - ${FILE_LOCATION:-~}:/srv:z
+      # Create the database file with `touch` before starting the container if it does not exist
+      - ${DATABASE_PATH:-~/Homelab/Files/AppData/Config/file-browser/database/filebrowser.db}:/database.db:z
+    ports:
+      - "${PORT:-8082}:80"
+    restart: unless-stopped
